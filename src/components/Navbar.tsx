@@ -81,7 +81,6 @@ const Navbar = () => {
     <>
       <div className="header">
         <a href="/" className="navbar-brand" aria-label="Varun Tolani home">
-          <img src="/logo-mark.svg" alt="" width="40" height="40" />
           <span>{config.developer.fullName}</span>
         </a>
         <a
