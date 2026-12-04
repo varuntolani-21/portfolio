@@ -2,6 +2,7 @@ import * as THREE from "three";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { characterControls } from "../Character/utils/animationUtils";
+import { plotter } from "../../inference/store";
 import { lenis } from "../Navbar";
 
 /**
@@ -793,9 +794,12 @@ function setContactPeek(
     // Driven off the ticker's own clock rather than a per-frame increment, so
     // the jab keeps the same tempo whatever the frame rate. Held fully extended
     // under reduced motion: still a point, just not a repeating one.
-    const jab = reduceMotion
-      ? 1
-      : 0.5 - 0.5 * Math.cos(time * PEEK_JAB_HZ * Math.PI * 2);
+    // Also held while the contact plotter is writing: the beam starts at
+    // this fingertip and a jabbing source makes it shake.
+    const jab =
+      reduceMotion || plotter.active
+        ? 1
+        : 0.5 - 0.5 * Math.cos(time * PEEK_JAB_HZ * Math.PI * 2);
     characterControls?.setPointWeight(peek.t, jab);
     characterControls?.setHeadRoll(-lean * PEEK_HEAD_LEVEL);
   };

@@ -10,32 +10,6 @@
   flex-direction: column;
   justify-content: flex-start;
 }
-.contact-section h3 {
-  font-size: 32px;
-  font-weight: 400;
-  text-transform: uppercase;
-  margin: 0;
-  margin-bottom: 30px;
-}
-.contact-flex {
-  display: flex;
-  justify-content: space-between;
-}
-.contact-flex h4 {
-  font-weight: 500;
-  margin: 0;
-  opacity: 0.6;
-  font-size: 14px;
-}
-.contact-box {
-  display: flex;
-  flex-direction: column;
-}
-.contact-flex p {
-  margin-top: 8px;
-  margin-bottom: 15px;
-  font-size: 14px;
-}
 /* The section is a 1200px content column, but the veil that masks the pinned
    Work section scrolling underneath it has to span the viewport — painted on
    the section itself it reads as a dark rectangle with starfield either side.
@@ -60,104 +34,362 @@
   );
 }
 
-a.contact-social {
-  font-size: 16px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 8px;
+
+/* ---- Closing line --------------------------------------------------------- */
+
+.contact-title {
+  margin: 0 0 36px;
+  font-family: var(--font-display);
+  font-size: clamp(34px, 5.2vw, 72px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  color: var(--star);
 }
-.contact-box h2 {
-  font-weight: 400;
-  font-size: 16px;
-  margin: 0;
-  line-height: 22px;
-}
-.contact-box h2 > span {
+.contact-title span {
   color: var(--accentColor);
 }
-.contact-box h5 {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 14px;
+
+.out-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr);
+  gap: 28px;
+  align-items: stretch;
+}
+
+/* ---- The response card ---------------------------------------------------- */
+
+.out-card {
+  position: relative;
+  font-family: var(--font-mono);
+  background: rgba(8, 11, 18, 0.82);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+}
+.out-head {
   display: flex;
-  gap: 8px;
-  opacity: 0.6;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 18px;
+  font-size: 13px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
 }
-@media only screen and (min-width: 600px) {
-  .contact-section h3 {
-    font-size: 40px;
-  }
-  .contact-box h2 {
-    font-size: 18px;
-  }
-  a.contact-social {
-    font-size: 18px;
-  }
-  .contact-flex h4 {
-    font-size: 15px;
-  }
-  .contact-flex p {
-    font-size: 15px;
+.out-method {
+  padding: 2px 7px;
+  font-weight: 600;
+  color: var(--on-accent);
+  background: var(--accentColor);
+  border-radius: 4px;
+}
+.out-path {
+  color: var(--ink);
+}
+.out-arrow {
+  color: var(--muted-dim);
+}
+.out-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accentColor);
+}
+.out-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accentColor);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.2);
+}
+.out-ms {
+  margin-left: auto;
+  color: var(--muted-dim);
+}
+
+.out-body {
+  padding: 18px 18px 20px;
+  font-size: clamp(13px, 1.15vw, 16px);
+  line-height: 1.9;
+  color: var(--muted);
+}
+.out-body p {
+  margin: 0;
+}
+.out-line {
+  padding-left: 2ch;
+  white-space: nowrap;
+}
+.out-key {
+  color: #93c5fd;
+}
+.out-str {
+  color: var(--ink);
+}
+.out-live {
+  color: var(--accentColor);
+}
+a.out-plain {
+  text-decoration: none;
+}
+a.out-plain:hover {
+  color: var(--accentColor);
+}
+.out-comment {
+  color: var(--muted-dim);
+}
+
+/* A plotted value, and the detection box it gets once it is written. */
+.out-hit {
+  position: relative;
+  display: inline-block;
+  padding: 0 4px;
+  margin: 0 -4px;
+}
+.out-hit .det-corner {
+  width: 8px;
+  height: 8px;
+  border-width: 1.5px;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.out-hit.is-detected .det-corner {
+  opacity: 1;
+}
+.out-val {
+  color: var(--accentColor);
+  text-decoration: none;
+}
+.out-val:hover,
+.out-val:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  outline: none;
+}
+.out-ghost {
+  visibility: hidden;
+}
+.out-caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  margin: 0 1px;
+  vertical-align: -0.15em;
+  background: var(--accentColor);
+  box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.9);
+}
+.out-comment {
+  position: relative;
+}
+.out-det {
+  position: absolute;
+  left: 1ch;
+  top: 50%;
+  padding: 1px 6px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: var(--on-accent);
+  background: var(--accentColor);
+  border-radius: 3px;
+  opacity: 0;
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+/* While the plotter is still running, each finished value reports itself in
+   its comment slot; once the run ends every line settles to its note. */
+.out-comment.is-detected .out-det {
+  opacity: 1;
+}
+.out-comment-text {
+  transition: opacity 0.3s ease;
+}
+.out-comment.is-detected .out-comment-text {
+  opacity: 0;
+}
+
+.out-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 10px;
+  padding: 1px 8px;
+  font: 11px var(--font-mono);
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  cursor: pointer;
+  vertical-align: 1px;
+}
+.out-copy:hover,
+.out-copy:focus-visible {
+  color: var(--ink);
+  border-color: var(--accentColor);
+  outline: none;
+}
+.out-copy.is-copied {
+  color: var(--accentColor);
+  border-color: var(--accentColor);
+}
+
+/* ---- Side: time, actions, credit ----------------------------------------- */
+
+.out-side {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(8, 11, 18, 0.6);
+}
+.out-side p {
+  margin: 0;
+}
+.out-side-label {
+  font: 11px var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-dim);
+}
+.out-time {
+  margin-top: 4px !important;
+  font: 600 clamp(40px, 4.4vw, 60px) / 1 var(--font-mono);
+  letter-spacing: -0.02em;
+  color: var(--star);
+}
+.out-when {
+  margin-top: 6px !important;
+  font-size: 15px;
+  color: var(--muted);
+}
+.out-reply {
+  margin-top: 4px !important;
+  font-size: 14px;
+  color: var(--accentColor);
+}
+.out-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.out-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  font: 500 15px var(--font-display, inherit);
+  color: var(--ink);
+  text-decoration: none;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+.out-btn:hover,
+.out-btn:focus-visible {
+  border-color: var(--accentColor);
+  outline: none;
+}
+.out-btn-primary {
+  color: var(--on-accent);
+  background: var(--accentColor);
+  border-color: var(--accentColor);
+}
+.out-btn-primary:hover,
+.out-btn-primary:focus-visible {
+  background: var(--accent-strong);
+}
+.out-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: auto !important;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+  font-size: 13px;
+  color: var(--muted);
+}
+.out-foot strong {
+  font-weight: 500;
+  color: var(--ink);
+}
+.out-frame {
+  font: 11px var(--font-mono);
+  color: var(--muted-dim);
+}
+
+/* ---- The plotter's beam ---------------------------------------------------- */
+
+.plot-beam {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.plot-beam-core {
+  stroke: #d9ffe6;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+.plot-beam-glow {
+  stroke: var(--accentColor);
+  stroke-width: 6;
+  stroke-opacity: 0.28;
+  stroke-linecap: round;
+  filter: blur(3px);
+}
+.plot-beam-head {
+  fill: var(--accentColor);
+  filter: drop-shadow(0 0 6px var(--accentColor));
+}
+
+/* ---- Layout ------------------------------------------------------------- */
+
+@media only screen and (max-width: 1100px) {
+  .out-grid {
+    grid-template-columns: 1fr;
   }
 }
-@media only screen and (min-width: 900px) {
-  .contact-section h3 {
-    font-size: 48px;
-  }
-  .contact-box h2 {
-    font-size: 20px;
-  }
-  a.contact-social {
-    font-size: 22px;
-  }
-}
-@media only screen and (min-width: 1300px) {
-  .contact-section h3 {
-    font-size: 55px;
-  }
-  .contact-box h2 {
-    font-size: 22px;
-  }
-  a.contact-social {
-    font-size: 24px;
-  }
-}
-@media only screen and (min-width: 1600px) {
-  .contact-section h3 {
-    font-size: 60px;
-    margin-bottom: 40px;
-  }
-  .contact-box h2 {
-    font-size: 23px;
-  }
-  a.contact-social {
-    font-size: 25px;
-  }
-  .contact-flex p {
-    margin-top: 10px;
-    margin-bottom: 20px;
-  }
-  .contact-box h5 {
-    font-size: 20px;
-    line-height: 20px;
-    gap: 10px;
-  }
-}
+
 @media only screen and (max-width: 900px) {
-  .contact-flex {
-    flex-direction: column;
-    gap: 40px;
-  }
-  .contact-flex p {
-    margin-bottom: 0px;
-  }
-  .contact-flex h4 {
-    margin-top: 20px;
-  }
   .contact-section {
     margin-top: 50px;
     padding-bottom: 50px;
   }
   .contact-container {
     width: calc(100% - 25px);
+  }
+}
+
+@media only screen and (max-width: 600px) {
+  .out-body {
+    padding: 14px 12px 16px;
+    font-size: 12.5px;
+  }
+  .out-line {
+    padding-left: 1ch;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .out-comment {
+    display: none;
+  }
+  .out-head {
+    padding: 10px 12px;
+    font-size: 12px;
   }
 }

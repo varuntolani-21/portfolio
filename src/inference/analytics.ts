@@ -10,7 +10,8 @@ export type PortfolioEvent =
   | "lets_talk"
   | "raw_mode"
   | "case_study_view"
-  | "tracking_toggle";
+  | "tracking_toggle"
+  | "email_copy";
 
 export function trackEvent(
   name: PortfolioEvent,

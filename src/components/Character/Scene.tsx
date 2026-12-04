@@ -10,10 +10,10 @@ import {
   handleHeadRotation,
   handleTouchMove,
 } from "./utils/mouseUtils";
-import setAnimations from "./utils/animationUtils";
+import setAnimations, { characterControls } from "./utils/animationUtils";
 import { setCharTimeline, setAllTimeline } from "../utils/GsapScroll";
 import { setProgress } from "../Loading";
-import { robotBox } from "../../inference/store";
+import { robotBox, robotHand } from "../../inference/store";
 
 const Scene = () => {
   const canvasDiv = useRef<HTMLDivElement | null>(null);
@@ -50,6 +50,7 @@ const Scene = () => {
       camera.updateProjectionMatrix();
 
       let headBone: THREE.Object3D | null = null;
+      let fingerBone: THREE.Object3D | null = null;
       const bones: THREE.Object3D[] = [];
       let mixer: THREE.AnimationMixer;
       let poseTick: (() => void) | null = null;
@@ -88,6 +89,11 @@ const Scene = () => {
               headBone = obj;
             }
             if ((obj as THREE.Bone).isBone) bones.push(obj);
+            // The pointing hand's fingertip: where the footer plotter's beam
+            // starts. Index3R is the last joint; fall back along the finger.
+            if ((obj as THREE.Bone).isBone && /^Index[32]R$/.test(obj.name)) {
+              if (!fingerBone || obj.name === "Index3R") fingerBone = obj;
+            }
           });
           setCharTimeline(loadedCharacter, camera);
           setAllTimeline();
@@ -109,9 +115,13 @@ const Scene = () => {
             }
           };
           window.addEventListener("portfolio:chat-reaction", onChatReaction);
+          // The contact plotter finished writing the links: he nods.
+          const onPlotDone = () => characterControls?.nod();
+          window.addEventListener("portfolio:plot-done", onPlotDone);
           removeChatReactionListener = () => {
             window.removeEventListener("resize", onResize);
             window.removeEventListener("portfolio:chat-reaction", onChatReaction);
+            window.removeEventListener("portfolio:plot-done", onPlotDone);
           };
         }
       });
@@ -178,6 +188,16 @@ const Scene = () => {
           h: h * 1.61,
         };
         Object.assign(robotBox, box);
+        if (fingerBone) {
+          (fingerBone as THREE.Object3D).getWorldPosition(bonePos).project(camera);
+          robotHand.x = rect.left + ((bonePos.x + 1) / 2) * rect.width;
+          robotHand.y = rect.top + ((1 - bonePos.y) / 2) * rect.height;
+          robotHand.visible =
+            robotHand.x > 0 &&
+            robotHand.y > 0 &&
+            robotHand.x < window.innerWidth &&
+            robotHand.y < window.innerHeight;
+        }
         robotBox.visible =
           box.x + box.w > 0 &&
           box.y + box.h > 0 &&
@@ -210,6 +230,7 @@ const Scene = () => {
       return () => {
         cancelled = true;
         robotBox.visible = false;
+        robotHand.visible = false;
         // Stop this instance's progress counter. StrictMode runs this effect
         // twice, and without it the discarded run's interval keeps ticking for
         // the life of the page, overwriting the live loader's percentage.

@@ -127,6 +127,8 @@ export let characterControls: {
   setFall: (weight: number, phase: number) => void;
   land: () => void;
   resumeIdle: () => void;
+  /** A one-shot nod, for the footer plotter finishing its last line. */
+  nod: () => void;
 } | null = null;
 
 /** How long a one-shot takes to blend in, and to hand back to Idle. */
@@ -499,6 +501,10 @@ const setAnimations = (gltf: GLTF) => {
     setFall,
     land,
     resumeIdle,
+    nod: () => {
+      if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+      playOnce(actionFor(CHAT_ANSWER));
+    },
   };
 
   return { mixer, startIntro, hover, tick, reactToChat };

@@ -8,6 +8,19 @@ import { useSyncExternalStore } from "react";
  */
 export const robotBox = { x: 0, y: 0, w: 0, h: 0, visible: false };
 
+/**
+ * Screen position of the robot's right index fingertip (the pointing hand in
+ * the footer peek). Same writer and the same reasoning as robotBox. Read by the
+ * contact-section plotter, which draws its beam from here.
+ */
+export const robotHand = { x: 0, y: 0, visible: false };
+
+/**
+ * Set while the contact plotter is writing. The footer peek reads it to hold
+ * the arm fully extended instead of jabbing, so the beam has a steady source.
+ */
+export const plotter = { active: false };
+
 /* ---- Visitor-tracking preference -------------------------------------- */
 
 const TRACKING_KEY = "portfolio:tracking";
