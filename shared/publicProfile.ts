@@ -70,7 +70,7 @@ export const config = {
   },
 
   social: {
-    github: "Varuntolani2108",
+    github: "varuntolani-21",
     email: "varuntolani218@gmail.com",
     location: "India",
   },
@@ -283,7 +283,7 @@ export const config = {
 
   contact: {
     email: "varuntolani218@gmail.com",
-    github: "https://github.com/Varuntolani2108",
+    github: "https://github.com/varuntolani-21",
     linkedin: "https://www.linkedin.com/in/varun-tolani21",
     resume: "/Varun_Tolani_Resume.pdf",
   },
