@@ -1,0 +1,196 @@
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap");
+
+:root {
+  font-family: "Geist", sans-serif;
+
+  font-optical-sizing: auto;
+  font-style: normal;
+  line-height: 1.5;
+  scroll-behavior: smooth;
+  color-scheme: dark;
+  color: var(--ink);
+  background-color: var(--backgroundColor);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+
+  /* ---------------------------------------------------------------------
+     Space theme — launch blue / aerospace.
+
+     Surfaces run from the void outward. The accent splits in two: the
+     lighter --accentColor carries accent-coloured *text* (7.7:1 on the
+     void, so it clears AA at any size), while --accent-strong is reserved
+     for fills, glows and gradient stops where contrast is not a concern.
+
+     --accentColor and --backgroundColor keep their template names on
+     purpose: they are referenced ~40 times across the stylesheets and in
+     the global a:hover rule, so retargeting beats renaming.
+     --------------------------------------------------------------------- */
+
+  /* Surfaces */
+  --void: #05070d;
+  --deep: #0a0d16;
+  --hull: #121724;
+  --panel: #1a2030;
+  --line: #212b40;
+  /* Near-opaque masking layer: enough to hide the pinned Work section
+     scrolling beneath Contact, sheer enough to keep the starfield alive. */
+  --veil: rgba(5, 7, 13, 0.92);
+
+  /* Signal */
+  --accentColor: #60a5fa;
+  --accent-strong: #3b82f6;
+  --accent-deep: #1d4ed8;
+  --accent-rgb: 96, 165, 250;
+
+  /* Type */
+  --star: #f8fafc;
+  --ink: #eef2fb;
+  --muted: #94a3b8;
+  --muted-dim: #64748b;
+  --on-accent: #05070d;
+
+  /* Status. These carry meaning, not decoration:
+       --signal  live — running in production right now
+       --warn    structure — edges, thresholds, platform markings
+     The rgb channels exist because both are needed at partial alpha in glows
+     and washes, and every one of those was previously a hardcoded rgba(). */
+  --signal: #5ee2b0;
+  --signal-rgb: 94, 226, 176;
+  --warn: #f59e0b;
+  --warn-rgb: 245, 158, 11;
+  /* Amber text on a dark field, the same way --accentColor is the readable
+     tint of --accent-strong. #f59e0b clears AA on its own (5.7:1 over a bright
+     video frame); this reaches 7.3:1, which a 9px tag label over moving
+     footage wants. */
+  --warn-ink: #fbbf24;
+
+  /* Domain colours. Started life inside TechStackNew.css; global now, because
+     a category system owned by one section is not a system. */
+  --cat-code: var(--accentColor);
+  --cat-automation: var(--signal);
+  --cat-ai: #22d3ee;
+  --cat-infra: var(--warn-ink);
+
+  --backgroundColor: var(--void);
+  --vh: 100vh;
+  --vh: 100svh;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: "Geist", sans-serif;
+}
+
+body {
+  overflow: hidden;
+}
+
+/* Touch/tablet layouts do not use Lenis; keep native page scrolling enabled
+   across the same range in which the desktop 3D scene is not mounted. */
+@media only screen and (max-width: 1024px) {
+  body {
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    height: auto !important;
+    min-height: 100svh !important;
+    touch-action: pan-y pinch-zoom;
+  }
+
+  html {
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    height: auto;
+    min-height: 100%;
+    touch-action: pan-y pinch-zoom;
+  }
+
+  /* Ensure no fixed elements block scrolling */
+  .container-main {
+    position: static !important;
+    height: auto !important;
+  }
+}
+
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+a:hover {
+  color: var(--accentColor);
+}
+
+main {
+  opacity: 1;
+  transition: 0.3s;
+}
+
+.main-active {
+  opacity: 0;
+  animation: fadeIn 1s 1;
+  animation-fill-mode: forwards;
+}
+
+@keyframes fadeIn {
+  100% {
+    opacity: 1;
+  }
+}
+
+body {
+  margin: 0;
+  height: auto;
+  background-color: var(--void);
+  flex-grow: 1;
+  --cWidth: calc(100% - 30px);
+  --cMaxWidth: 1920px;
+  max-width: 100vw;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.main-body {
+  max-width: 100vw;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.container-main {
+  width: 100%;
+  margin: auto;
+  position: relative;
+}
+
+.container1 {
+  width: var(--cWidth);
+  height: var(--vh);
+  margin: auto;
+  position: relative;
+}
+
+.split-line {
+  overflow: hidden;
+}
+
+.split-h2 {
+  overflow: hidden;
+  display: flex;
+  white-space: nowrap;
+  flex-wrap: nowrap;
+}
+
+@media screen and (min-width: 768px) {
+  body {
+    --cWidth: 94%;
+  }
+}

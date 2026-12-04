@@ -1,0 +1,149 @@
+.header {
+  display: flex;
+  max-width: var(--cMaxWidth);
+  width: var(--cWidth);
+  justify-content: flex-end;
+  padding: 15px 0px;
+  margin-bottom: -80px;
+  box-sizing: border-box;
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 0;
+  z-index: 9999;
+}
+.header ul {
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  column-gap: 20px;
+  row-gap: 6px;
+  align-items: end;
+}
+.header ul li {
+  margin-left: 0px;
+  letter-spacing: 0.8px;
+  color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+.navbar-brand {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+.navbar-brand img {
+  width: 38px;
+  height: 38px;
+  display: block;
+}
+.navbar-brand:hover {
+  color: var(--ink);
+}
+.navbar-connect {
+  position: absolute;
+  display: none;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 13px;
+  letter-spacing: 0.8px;
+  font-weight: 500;
+}
+@media only screen and (min-width: 500px) {
+  .header {
+    padding: 20px 0px;
+  }
+  .header ul {
+    flex-direction: row;
+    align-items: center;
+    font-size: 14px;
+  }
+  .header ul li {
+    color: var(--ink);
+  }
+}
+@media only screen and (min-width: 900px) {
+  .navbar-connect {
+    display: block;
+  }
+}
+@media only screen and (min-width: 1200px) {
+  .header {
+    padding: 35px 0px;
+  }
+  .header ul {
+    column-gap: 80px;
+    font-size: 16px;
+  }
+  .navbar-connect {
+    font-size: 16px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Phone header: one row of links in a frosted bar. The bar itself is
+   .nav-fade, restyled from a gradient into a blurred strip. The wordmark this
+   block used to hide is gone from every width now, so the base rule already
+   right-aligns the list.
+   --------------------------------------------------------------------------- */
+@media only screen and (max-width: 768px) {
+  .header {
+    width: 100%;
+    padding: env(safe-area-inset-top) 8px 0;
+  }
+
+  .header ul {
+    flex-direction: row;
+    align-items: center;
+    column-gap: 2px;
+    font-size: 12px;
+  }
+
+  .header ul li {
+    color: var(--ink);
+    letter-spacing: 1.4px;
+  }
+
+  .header ul a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 52px;
+    padding: 0 12px;
+  }
+
+  .navbar-brand {
+    left: 10px;
+  }
+
+  .navbar-brand img {
+    width: 36px;
+    height: 36px;
+  }
+
+  .navbar-brand span {
+    display: none;
+  }
+
+  /* div. raises specificity over the base rule in Landing.css. Which of
+     the two sheets loads last depends on the route you arrive from. */
+  div.nav-fade {
+    height: calc(env(safe-area-inset-top) + 52px);
+    background: rgba(5, 7, 13, 0.72);
+    background-image: none;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(33, 43, 64, 0.6);
+  }
+}

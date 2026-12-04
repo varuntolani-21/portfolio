@@ -1,0 +1,282 @@
+.techstack-new {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 80px 0;
+}
+
+/* Video Background */
+.techstack-video-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.techstack-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* The vortex footage is pre-rendered in the old lavender/magenta and is the
+     one surface the theme tokens cannot reach. Rotating its hue ~65 degrees
+     lands it on the launch blue the rest of the page uses. This is a paint
+     filter only: it moves no pixel, so the funnel-throat coordinates
+     GsapScroll measures off this video (HOLE_U / HOLE_V) still hold. */
+  filter: hue-rotate(-65deg) saturate(0.85);
+}
+
+/* Dark Overlay */
+.techstack-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(5, 7, 13, 0.55);
+  z-index: 1;
+}
+
+/* Top gradient fade - blends with Work section above */
+.techstack-video-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 260px;
+  background: linear-gradient(
+    to bottom,
+    var(--backgroundColor) 0%,
+    rgba(5, 7, 13, 0.75) 38%,
+    transparent 100%
+  );
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Bottom gradient fade - blends with Contact section below */
+.techstack-video-container::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 260px;
+  background: linear-gradient(
+    to top,
+    var(--backgroundColor) 0%,
+    rgba(5, 7, 13, 0.75) 38%,
+    transparent 100%
+  );
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Content */
+.techstack-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 20px;
+  /* Lifts the sphere onto the vortex's ring. A transform, not a margin, so
+     the section's box (which GsapScroll measures for the pit) is unchanged. */
+  transform: translateY(-60px);
+}
+
+.techstack-content h2 {
+  font-size: 70px;
+  text-align: center;
+  font-weight: 400;
+  text-transform: uppercase;
+  margin-bottom: 35px;
+  background: linear-gradient(180deg, var(--star) 0%, var(--accentColor) 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* Category colours now live in index.css, so the domain system is global
+   rather than owned by this one section.
+
+   Two changed on the way: --cat-ai was #b39dff, a step away from the #c2a4ff
+   lavender this theme removed everywhere else, and --cat-infra was #ffc98f, an
+   unrelated peach sitting next to a real amber token. Cyan and amber keep the
+   four apart without reintroducing the old brand colour. */
+
+/* Filter chips */
+.ts-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.ts-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(18, 23, 36, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease;
+}
+
+.ts-filter:hover {
+  border-color: rgba(var(--accent-rgb), 0.6);
+  color: var(--star);
+}
+
+.ts-filter:focus-visible {
+  outline: 2px solid var(--accentColor);
+  outline-offset: 3px;
+}
+
+.ts-filter.active {
+  background: var(--accentColor);
+  border-color: var(--accentColor);
+  color: var(--on-accent);
+}
+
+.ts-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: block;
+  background-color: currentColor;
+}
+
+.ts-dot[data-cat="code"],
+.ts-tag[data-cat="code"] { color: var(--cat-code); }
+.ts-dot[data-cat="automation"],
+.ts-tag[data-cat="automation"] { color: var(--cat-automation); }
+.ts-dot[data-cat="ai"],
+.ts-tag[data-cat="ai"] { color: var(--cat-ai); }
+.ts-dot[data-cat="infra"],
+.ts-tag[data-cat="infra"] { color: var(--cat-infra); }
+
+/* The sphere */
+.ts-stage {
+  position: relative;
+  height: 460px;
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  /* Horizontal drags spin the ball; vertical ones still scroll the page. */
+  touch-action: pan-y;
+}
+
+.ts-stage.dragging {
+  cursor: grabbing;
+}
+
+.ts-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  text-decoration: none;
+  line-height: 1.1;
+  font-size: 0.85rem;
+  will-change: transform, opacity;
+  transition: text-shadow 0.3s ease;
+  -webkit-user-drag: none;
+}
+
+.ts-tag[data-weight="2"] { font-size: 1.05rem; }
+.ts-tag[data-weight="3"] { font-size: 1.35rem; }
+
+.ts-tag:hover,
+.ts-tag:focus-visible {
+  text-shadow: 0 0 18px currentColor;
+  outline: none;
+}
+
+.ts-tag.dim { opacity: 0.1 !important; }
+.ts-tag.match { text-shadow: 0 0 22px currentColor; }
+
+/* Narrow screens: a wrapped list instead of a ball. */
+.ts-stage.flat {
+  height: auto;
+  overflow: visible;
+  cursor: default;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 18px;
+  padding: 30px 0 10px;
+  touch-action: auto;
+}
+
+.ts-stage.flat .ts-tag {
+  position: static;
+  will-change: auto;
+}
+
+.ts-stage.flat .ts-tag.dim { opacity: 0.18 !important; }
+
+.ts-hint {
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted-dim);
+  margin: 6px 0 0;
+}
+
+/* Responsive */
+@media screen and (max-width: 900px) {
+  .techstack-content {
+    transform: none;
+  }
+
+  .techstack-content h2 {
+    font-size: 50px;
+    margin-bottom: 35px;
+  }
+
+  .ts-stage {
+    height: 420px;
+  }
+
+  .ts-filter {
+    padding: 10px 16px;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .techstack-content h2 {
+    font-size: 36px;
+  }
+
+  .ts-filters {
+    gap: 8px;
+  }
+
+  .ts-filter {
+    padding: 8px 12px;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+  }
+}

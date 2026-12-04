@@ -1,0 +1,1038 @@
+.portfolio-chat {
+  /* --------------------------------------------------------------- Colour
+
+     Black, not glass. Every surface here is opaque and neutral — no blue tint
+     in the greys and nothing showing the page through. Blue survives only as
+     signal: the eyes, the send button, the chips, the visitor's own bubble.
+
+     The panel therefore does not borrow --star / --muted from index.css any
+     more. Those carry the site's slate cast (#f8fafc, #94a3b8), which reads
+     visibly blue against a black field.
+
+     The step between surfaces is small in absolute terms, so every raised
+     element also takes a hairline border. On black, a 10-point luminance step
+     alone is not a reliable edge. */
+
+  /* Surfaces and lines */
+  --chat-bg: #000000;
+  --chat-surface: #0a0a0c;
+  /* Header and composer bands. Darker than the panel, so the transcript
+     between them reads as the lit region. */
+  --chat-glass: #050506;
+  --chat-raised: #1c1c20;
+  --chat-input: #141417;
+  /* The assistant bubble's colour, flattened — needed where a gradient has to
+     mask against it (see the table scroll shadows). Now that the bubble is
+     opaque this is simply its own value; a stale one shows up as a seam at
+     the edge of a scrolling table. */
+  --chat-bubble-solid: #1c1c20;
+  --chat-border: rgba(255, 255, 255, 0.18);
+  --chat-border-soft: rgba(255, 255, 255, 0.08);
+  --chat-accent-wash: rgba(96, 165, 250, 0.1);
+  --chat-accent-wash-strong: rgba(96, 165, 250, 0.18);
+
+  /* Signal */
+  --chat-glow: #2563eb;
+  --chat-grad-from: #1d4ed8;
+  --chat-grad-to: #2563eb;
+
+  /* Ink — neutral, so nothing but the accent reads as coloured. */
+  --chat-ink: #f4f4f5;
+  --chat-ink-strong: #fff;
+  --chat-muted: #a1a1aa;
+  /* Text sits on the blue gradient of the visitor's bubble. */
+  --chat-on-accent: #f8fafc;
+
+  /* Type scale — nothing below 12px. */
+  --chat-text-title: 17px;
+  --chat-text-body: 15px;
+  --chat-text-chip: 13px;
+  --chat-text-meta: 12px;
+
+  /* Rhythm */
+  --chat-radius: 24px;
+  --chat-radius-bubble: 18px;
+  --chat-radius-control: 12px;
+  --chat-gap: 14px;
+  --chat-pad: 18px;
+
+  position: fixed;
+  inset: 0;
+  z-index: 10020;
+  font-family: "Geist", sans-serif;
+  pointer-events: none;
+  user-select: text;
+}
+
+html.chat-modal-open,
+html.chat-modal-open body {
+  overflow: hidden !important;
+}
+
+.portfolio-chat button,
+.portfolio-chat textarea,
+.portfolio-chat a {
+  font: inherit;
+}
+
+/* ---------------------------------------------------------------- Launcher */
+
+.portfolio-chat__rail {
+  position: fixed;
+  right: max(15px, calc((100vw - 1920px) / 2));
+  bottom: max(40px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 16px;
+  pointer-events: auto;
+}
+
+.portfolio-chat__launcher,
+.portfolio-chat__rail-link {
+  width: auto;
+  padding: 0;
+  display: flex;
+  gap: 5px;
+  color: #5e5e5e;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 4px;
+  line-height: 20px;
+  text-wrap: nowrap;
+  transition: color 0.5s;
+}
+
+.portfolio-chat__launcher:hover,
+.portfolio-chat__rail-link:hover {
+  color: #fff;
+}
+
+.portfolio-chat__launcher:focus-visible,
+.portfolio-chat__dialog button:focus-visible,
+.portfolio-chat__dialog a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+/* The composer textarea is borderless inside the pill, so a rectangular ring
+   on it would cut across the rounded shape — and the panel autofocuses the
+   field on open, so the shared 3px white ring would be the loudest thing on
+   screen almost all the time.
+
+   :focus-visible does not help here: browsers match it on a text field even
+   for mouse focus, because the field takes keyboard input regardless of how it
+   was reached. So the pill carries its own indicator instead — a 2px accent
+   ring plus glow, which clears the 3:1 that WCAG 2.4.11 asks of a focus
+   indicator against both the pill fill and the panel behind it. */
+.portfolio-chat__dialog textarea:focus-visible {
+  outline: 0;
+}
+
+.portfolio-chat__launcher > span,
+.portfolio-chat__rail-link > span {
+  margin-top: -1.5px;
+  display: flex;
+  align-items: center;
+  font-size: 23px;
+}
+
+/* ------------------------------------------------------------------- Shell */
+
+.portfolio-chat__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  background: color-mix(in srgb, var(--chat-bg) 42%, transparent);
+  cursor: default;
+  pointer-events: auto;
+}
+
+.portfolio-chat__dialog {
+  position: fixed;
+  z-index: 2;
+  right: max(15px, calc((100vw - 1920px) / 2));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  width: min(420px, calc(100vw - 32px));
+  height: min(720px, calc(100svh - 48px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--chat-ink);
+  background: var(--chat-surface);
+  border: 1px solid var(--chat-border);
+  border-radius: var(--chat-radius);
+  /* The page behind is near-black too, so the panel's own edge is what
+     separates it: a hairline plus the accent glow. */
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.8),
+    0 0 40px rgba(59, 130, 246, 0.14);
+  animation: portfolio-chat-in 320ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
+  transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: auto;
+}
+
+.portfolio-chat__dialog--expanded {
+  width: min(720px, calc(100vw - 32px));
+}
+
+@keyframes portfolio-chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+}
+
+/* ------------------------------------------------------------------ Header */
+
+.portfolio-chat__header {
+  padding: 14px 10px 14px var(--chat-pad);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--chat-border);
+  background: var(--chat-glass);
+}
+
+.portfolio-chat__identity {
+  min-width: 0;
+  flex: 1;
+}
+
+.portfolio-chat__identity h2,
+.portfolio-chat__identity p {
+  margin: 0;
+}
+
+.portfolio-chat__identity h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--chat-ink);
+  font-size: var(--chat-text-title);
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.portfolio-chat__status-dot {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 7px rgba(var(--signal-rgb), 0.9);
+  animation: portfolio-chat-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes portfolio-chat-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.portfolio-chat__badge {
+  padding: 1px 6px;
+  flex: 0 0 auto;
+  color: var(--accentColor);
+  background: var(--chat-accent-wash-strong);
+  border: 1px solid var(--chat-border);
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.portfolio-chat__icon-button {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  color: var(--chat-ink);
+  background: transparent;
+  border: 0;
+  border-radius: var(--chat-radius-control);
+  cursor: pointer;
+  font-size: 18px;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.portfolio-chat__icon-button:hover {
+  color: var(--chat-ink-strong);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* The expand toggle is meaningless on a full-width mobile sheet. */
+@media only screen and (max-width: 600px) {
+  .portfolio-chat__expand {
+    display: none;
+  }
+}
+
+/* -------------------------------------------------------------- Transcript */
+
+.portfolio-chat__messages {
+  flex: 1;
+  min-height: 0;
+  padding: var(--chat-pad);
+  display: flex;
+  flex-direction: column;
+  gap: var(--chat-gap);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(96, 165, 250, 0.35) transparent;
+}
+
+.portfolio-chat__empty {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* The welcome reads as the assistant's first turn, so it takes the assistant
+   bubble's shape — including the clipped bottom-left tail. */
+.portfolio-chat__welcome {
+  margin: 0;
+  align-self: flex-start;
+  max-width: 88%;
+  padding: 13px 16px;
+  color: var(--chat-ink);
+  background: var(--chat-raised);
+  border: 1px solid var(--chat-border-soft);
+  border-radius: var(--chat-radius-bubble) var(--chat-radius-bubble)
+    var(--chat-radius-bubble) 4px;
+  font-size: var(--chat-text-body);
+  line-height: 1.55;
+}
+
+.portfolio-chat__disclosure {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--chat-muted);
+  font-size: var(--chat-text-meta);
+  line-height: 1.4;
+}
+
+.portfolio-chat__starters-label {
+  margin: 4px 0 0;
+  color: var(--chat-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.portfolio-chat__starters,
+.portfolio-chat__followups ul {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+}
+
+.portfolio-chat__starters button,
+.portfolio-chat__followups button {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--chat-ink);
+  background: transparent;
+  border: 1px solid rgba(96, 165, 250, 0.6);
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: var(--chat-text-chip);
+  line-height: 1.45;
+  text-align: left;
+  /* No layout properties animate here — a chip that resized on hover would
+     reflow the whole starter list under the pointer. */
+  transition: color 180ms ease, background 180ms ease, border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.portfolio-chat__starters button > span,
+.portfolio-chat__followups button > span {
+  flex: 0 0 auto;
+  color: var(--accentColor);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.portfolio-chat__starters button:hover,
+.portfolio-chat__followups button:hover {
+  color: var(--chat-ink-strong);
+  background: var(--chat-accent-wash);
+  border-color: var(--accentColor);
+  box-shadow: 0 0 18px rgba(96, 165, 250, 0.22);
+}
+
+.portfolio-chat__followups {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px solid var(--chat-border-soft);
+}
+
+.portfolio-chat__turn {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.portfolio-chat__turn--user {
+  align-items: flex-end;
+}
+
+.portfolio-chat__turn--assistant {
+  align-items: flex-start;
+}
+
+.portfolio-chat__message {
+  max-width: 88%;
+  padding: 12px 15px;
+  border-radius: var(--chat-radius-bubble);
+  font-size: var(--chat-text-body);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.portfolio-chat__message--assistant {
+  color: var(--chat-ink);
+  background: var(--chat-raised);
+  border: 1px solid var(--chat-border-soft);
+  border-bottom-left-radius: 4px;
+}
+
+/* The gradient runs one stop darker than the brief's #2563EB → #3B82F6: white
+   on #3B82F6 measures 3.64:1, under AA. This pairing holds 5.1:1 and reads the
+   same at a glance. */
+.portfolio-chat__message--user {
+  color: var(--chat-on-accent);
+  background: linear-gradient(
+    135deg,
+    var(--chat-grad-from),
+    var(--chat-grad-to)
+  );
+  border-bottom-right-radius: 4px;
+  white-space: pre-wrap;
+}
+
+/* -------------------------------------------------- Markdown inside answers */
+
+.portfolio-chat__message--assistant > :first-child {
+  margin-top: 0;
+}
+
+.portfolio-chat__message--assistant > :last-child {
+  margin-bottom: 0;
+}
+
+.portfolio-chat__message--assistant p {
+  margin: 0 0 10px;
+}
+
+.portfolio-chat__message--assistant h4 {
+  margin: 14px 0 6px;
+  font-size: var(--chat-text-body);
+  font-weight: 650;
+}
+
+.portfolio-chat__message--assistant ul,
+.portfolio-chat__message--assistant ol {
+  margin: 0 0 10px;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.portfolio-chat__message--assistant li {
+  padding-left: 2px;
+}
+
+.portfolio-chat__message--assistant li::marker {
+  color: var(--accentColor);
+}
+
+.portfolio-chat__message--assistant strong {
+  color: var(--chat-ink-strong);
+  font-weight: 650;
+}
+
+.portfolio-chat__message--assistant code {
+  padding: 1px 5px;
+  color: #e3d4ff;
+  background: rgba(96, 165, 250, 0.13);
+  border-radius: 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.88em;
+}
+
+.portfolio-chat__message--assistant pre {
+  margin: 0 0 10px;
+  padding: 11px 13px;
+  overflow-x: auto;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--chat-border-soft);
+  border-radius: 10px;
+}
+
+.portfolio-chat__message--assistant pre code {
+  padding: 0;
+  background: none;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Answers about impact or metrics often come back as a table. It gets its own
+   horizontal scroller so a wide one cannot stretch the panel. */
+.portfolio-chat__table {
+  margin: 0 0 10px;
+  overflow-x: auto;
+  border: 1px solid var(--chat-border-soft);
+  border-radius: 10px;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(96, 165, 250, 0.35) transparent;
+  /* Edge shadows that appear only while there is more table to scroll to: the
+     masking gradients scroll with the content (`local`) and cover the shadows
+     when the table is at either end. */
+  background-image:
+    linear-gradient(to right, var(--chat-bubble-solid), transparent),
+    linear-gradient(to left, var(--chat-bubble-solid), transparent),
+    radial-gradient(farthest-side at 0 50%, rgba(0, 0, 0, 0.5), transparent),
+    radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, 0.5), transparent);
+  background-position: 0 0, 100% 0, 0 0, 100% 0;
+  background-repeat: no-repeat;
+  background-size: 26px 100%, 26px 100%, 13px 100%, 13px 100%;
+  background-attachment: local, local, scroll, scroll;
+}
+
+/* macOS hides overlay scrollbars until you scroll, so a sideways-scrolling
+   table would look simply cut off. Keep this one visible. */
+.portfolio-chat__table::-webkit-scrollbar {
+  height: 8px;
+}
+
+.portfolio-chat__table::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.portfolio-chat__table::-webkit-scrollbar-thumb {
+  background: rgba(96, 165, 250, 0.35);
+  border-radius: 999px;
+}
+
+.portfolio-chat__table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+/* Narrow panel (and every mobile sheet, where the expand toggle is hidden):
+   three columns cannot be read across ~350px, so each row becomes a short
+   stack of "Column — value" lines rather than a sideways scroll. */
+.portfolio-chat__table thead {
+  display: none;
+}
+
+.portfolio-chat__table tr {
+  display: block;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--chat-border-soft);
+}
+
+.portfolio-chat__table tr:last-child {
+  border-bottom: 0;
+}
+
+.portfolio-chat__table td {
+  display: flex;
+  gap: 10px;
+  padding: 3px 0;
+  text-align: left;
+}
+
+.portfolio-chat__table td::before {
+  content: attr(data-label);
+  flex: 0 0 74px;
+  color: var(--chat-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Expanded panel: enough room for the real thing. */
+.portfolio-chat__dialog--expanded .portfolio-chat__table thead {
+  display: table-header-group;
+}
+
+.portfolio-chat__dialog--expanded .portfolio-chat__table tr {
+  display: table-row;
+  padding: 0;
+  border-bottom: 0;
+}
+
+.portfolio-chat__dialog--expanded .portfolio-chat__table td::before {
+  content: none;
+}
+
+.portfolio-chat__dialog--expanded .portfolio-chat__table th,
+.portfolio-chat__dialog--expanded .portfolio-chat__table td {
+  display: table-cell;
+  padding: 8px 11px;
+  border-bottom: 1px solid var(--chat-border-soft);
+  text-align: left;
+  vertical-align: top;
+  /* The bubble breaks long words anywhere; in a table that splits
+     "Company-wide" mid-word, so cells wrap on word boundaries instead. */
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.portfolio-chat__dialog--expanded .portfolio-chat__table th {
+  color: var(--chat-ink-strong);
+  background: var(--chat-accent-wash);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.portfolio-chat__dialog--expanded .portfolio-chat__table tr:last-child td {
+  border-bottom: 0;
+}
+
+.portfolio-chat__message--assistant a {
+  color: var(--accentColor);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ----------------------------------------------------------- Answer actions */
+
+.portfolio-chat__actions {
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.portfolio-chat__turn:hover .portfolio-chat__actions,
+.portfolio-chat__actions:focus-within {
+  opacity: 1;
+}
+
+.portfolio-chat__actions button {
+  min-height: 30px;
+  padding: 5px 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--chat-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: var(--chat-text-meta);
+  transition: color 150ms ease, background 150ms ease, border-color 150ms ease;
+}
+
+.portfolio-chat__actions button:hover {
+  color: var(--chat-ink-strong);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: var(--chat-border-soft);
+}
+
+/* Actions are hover-revealed on pointer devices only — on touch there is no
+   hover, so they must stay visible. */
+@media (hover: none) {
+  .portfolio-chat__actions {
+    opacity: 1;
+  }
+}
+
+/* ---------------------------------------------------------- Thinking state */
+
+.portfolio-chat__thinking {
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  align-self: flex-start;
+  background: var(--chat-raised);
+  border: 1px solid var(--chat-border-soft);
+  border-radius: var(--chat-radius-bubble);
+}
+
+.portfolio-chat__thinking-label {
+  color: var(--chat-muted);
+  font-size: var(--chat-text-meta);
+}
+
+.portfolio-chat__typing {
+  display: flex;
+  gap: 5px;
+}
+
+.portfolio-chat__typing span {
+  width: 6px;
+  height: 6px;
+  background: var(--accentColor);
+  border-radius: 50%;
+  animation: portfolio-chat-dot 1.2s ease-in-out infinite;
+}
+
+.portfolio-chat__typing span:nth-child(2) {
+  animation-delay: 150ms;
+}
+
+.portfolio-chat__typing span:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+@keyframes portfolio-chat-dot {
+  50% {
+    transform: translateY(-3px);
+    opacity: 0.45;
+  }
+}
+
+.portfolio-chat__stop {
+  min-height: 30px;
+  padding: 5px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--chat-ink);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--chat-border-soft);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: var(--chat-text-meta);
+}
+
+.portfolio-chat__stop:hover {
+  color: var(--chat-ink-strong);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* ------------------------------------------------------------------ Notice */
+
+.portfolio-chat__notice {
+  padding: 13px 14px;
+  color: #f0e9f2;
+  background: rgba(255, 151, 151, 0.08);
+  border: 1px solid rgba(255, 151, 151, 0.22);
+  border-radius: var(--chat-radius-control);
+  font-size: var(--chat-text-chip);
+  line-height: 1.5;
+}
+
+.portfolio-chat__notice p {
+  margin: 0;
+}
+
+.portfolio-chat__notice small {
+  display: block;
+  margin-top: 4px;
+  color: var(--chat-muted);
+  font-size: var(--chat-text-meta);
+}
+
+.portfolio-chat__notice button {
+  min-height: 34px;
+  margin-top: 10px;
+  padding: 7px 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--chat-on-accent);
+  background: var(--accentColor);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: var(--chat-text-meta);
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------- Composer */
+
+.portfolio-chat__composer {
+  padding: 12px var(--chat-pad) 14px;
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-top: 1px solid var(--chat-border);
+  background: var(--chat-glass);
+}
+
+.portfolio-chat__composer-field {
+  min-height: 56px;
+  flex: 1 1 100%;
+  box-sizing: border-box;
+  padding: 8px 8px 8px 12px;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  background: var(--chat-input);
+  border: 1px solid var(--chat-border);
+  border-radius: 28px;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.portfolio-chat__composer-field:focus-within {
+  border-color: var(--accentColor);
+  box-shadow: 0 0 0 1px var(--accentColor),
+    0 0 22px rgba(37, 99, 235, 0.3);
+}
+
+/* One pill holding the field and the send button, rather than two controls
+   sitting next to each other. The textarea still auto-grows from
+   growComposer(), so max-height keeps a long question from eating the panel. */
+.portfolio-chat__composer textarea {
+  min-height: 34px;
+  max-height: 168px;
+  flex: 1;
+  box-sizing: border-box;
+  resize: none;
+  overflow-y: auto;
+  padding: 7px 4px 7px 10px;
+  color: var(--chat-ink);
+  background: transparent;
+  border: 0;
+  outline: 0;
+  font-size: var(--chat-text-body);
+  line-height: 1.5;
+  user-select: text;
+}
+
+.portfolio-chat__composer textarea::placeholder {
+  color: var(--chat-muted);
+}
+
+.portfolio-chat__composer-field > button {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  color: var(--chat-on-accent);
+  background: linear-gradient(
+    135deg,
+    var(--chat-grad-from),
+    var(--chat-grad-to)
+  );
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 18px;
+  transition: opacity 150ms ease, box-shadow 180ms ease;
+}
+
+.portfolio-chat__composer-field > button:not(:disabled):hover {
+  box-shadow: 0 0 18px rgba(37, 99, 235, 0.55);
+}
+
+.portfolio-chat__composer-field > button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.portfolio-chat__counter {
+  width: 100%;
+  margin: 0;
+  color: var(--chat-muted);
+  font-size: 11px;
+  text-align: right;
+}
+
+/* ------------------------------------------------------------------- Links */
+
+.portfolio-chat__links {
+  min-height: 46px;
+  padding: 0 var(--chat-pad);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid var(--chat-border-soft);
+}
+
+.portfolio-chat__ready {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--chat-muted);
+  font-size: var(--chat-text-meta);
+  letter-spacing: 0.04em;
+}
+
+.portfolio-chat__ready-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 7px rgba(var(--signal-rgb), 0.85);
+}
+
+.portfolio-chat__link-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.portfolio-chat__links a {
+  width: 38px;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--chat-muted);
+  border-radius: 10px;
+  font-size: 15px;
+  text-decoration: none;
+  transition: color 150ms ease, background 150ms ease;
+}
+
+.portfolio-chat__links a:hover {
+  color: var(--accentColor);
+  background: var(--chat-accent-wash);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ------------------------------------------------------------------ Mobile */
+
+@media only screen and (max-width: 767px) {
+  /* The rotated text rail ran along the content edge in low-contrast grey.
+     On phones it becomes a single floating button; Resume lives in the hero
+     and the Contact section instead. */
+  .portfolio-chat__rail {
+    right: 16px;
+    bottom: calc(env(safe-area-inset-bottom) + 20px);
+    gap: 0;
+  }
+
+  .portfolio-chat__rail-link {
+    display: none;
+  }
+
+  .portfolio-chat__launcher {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    border-radius: 50%;
+    color: var(--ink);
+    background: rgba(18, 23, 36, 0.82);
+    border: 1px solid rgba(var(--accent-rgb), 0.45);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45),
+      0 0 18px rgba(var(--accent-rgb), 0.25);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    letter-spacing: 0;
+  }
+
+  .portfolio-chat__launcher:hover {
+    color: var(--ink);
+  }
+
+  .portfolio-chat__launcher .hover-link {
+    display: none;
+  }
+
+  .portfolio-chat__launcher > span {
+    display: flex;
+    font-size: 26px;
+    color: var(--accentColor);
+  }
+
+  /* "Online" dot, so the button reads as a live assistant */
+  .portfolio-chat__launcher::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--signal);
+    border: 2px solid var(--void);
+  }
+}
+
+@media only screen and (max-width: 600px) {
+  .portfolio-chat {
+    --chat-pad: 14px;
+  }
+
+  .portfolio-chat__backdrop {
+    background: rgba(0, 0, 0, 0.58);
+    backdrop-filter: blur(3px);
+  }
+
+  .portfolio-chat__dialog {
+    position: fixed;
+    right: 0;
+    /* The on-screen keyboard is measured from visualViewport and lifts the
+       whole sheet, so the composer never ends up underneath it. */
+    bottom: var(--chat-keyboard-inset, 0px);
+    left: 0;
+    width: 100%;
+    height: min(86svh, 760px);
+    max-height: calc(100svh - 24px);
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    border-radius: 22px 22px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    animation-name: portfolio-chat-sheet-in;
+    transition: bottom 160ms ease;
+  }
+
+  .portfolio-chat__message {
+    max-width: 92%;
+  }
+}
+
+@keyframes portfolio-chat-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+/* This blanket rule predates the glass redesign and already covers what it
+   added — the panel's scale-in and the status dot's pulse. */
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-chat *,
+  .portfolio-chat *::before,
+  .portfolio-chat *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
