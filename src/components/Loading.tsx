@@ -1,135 +1,130 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "./styles/Loading.css";
 import { useLoading } from "../context/LoadingProvider";
 import { config } from "../config";
+import { TOTAL_MS } from "../inference/stages";
 
-import Marquee from "react-fast-marquee";
-
-/** ms at 100% before the gate reports itself cleared. */
-const CLEAR_DELAY = 600;
-/** ms the cleared readout is held before the doors start moving. */
-const HOLD_DELAY = 1000;
+/** ms the "ready" line is held before the page is revealed. */
+const READY_HOLD = 350;
+/** ms the warm-up panel takes to fade away. Must match .warmup-out in CSS. */
+const FADE_MS = 450;
 /**
- * ms the doors get to travel before this component unmounts.
- *
- * Was 900, which was enough for the old circle wipe. The gate has further to
- * go: two panels clearing the viewport while the whole assembly scales past the
- * camera. Cut it short and the doors vanish mid-slide.
+ * Upper bound on the warm-up. If the model is still downloading by then
+ * (slow connection), show the page anyway; the robot fades in when it lands.
  */
-const OPEN_DURATION = 1400;
+const MAX_WAIT_MS = 3200;
 
+interface Step {
+  label: string;
+  /** Percent at which this line appears. */
+  from: number;
+  /** Percent at which it reports ok. */
+  to: number;
+  result?: string;
+}
+
+const STEPS: Step[] = [
+  { label: "loading weights", from: 0, to: 40 },
+  { label: "building TensorRT engine", from: 40, to: 80 },
+  { label: "warmup 3/3", from: 80, to: 100, result: `p50 ${TOTAL_MS} ms` },
+];
+
+const DOTS = 28;
+
+/**
+ * The loader, as a model warm-up log.
+ *
+ * Progress is the same `percent` the Three.js scene reports while the robot and
+ * its environment map download; the log lines are keyed to it. Skippable with
+ * the button, Enter or Escape.
+ */
 const Loading = ({ percent }: { percent: number }) => {
   const { setIsLoading } = useLoading();
-  const [loaded, setLoaded] = useState(false);
-  const [opening, setOpening] = useState(false);
-  /**
-   * Latched, deliberately: once 100 has been seen the gate is committed.
-   *
-   * The percentage can go BACKWARDS. StrictMode double-invokes the Scene
-   * effect, so two setProgress intervals exist and the discarded one keeps
-   * writing its slow count over the live one's ramp to 100. Keying the
-   * sequence on `percent` directly meant its cleanup cancelled the pending
-   * timers every time that happened, and the loader never opened at all.
-   */
-  const [cleared, setCleared] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const left = useRef(false);
 
-  useEffect(() => {
-    if (percent >= 100) setCleared(true);
-  }, [percent]);
-
-  // Staged in an effect, not during render. The previous version called
-  // setTimeout inline in the component body, so every re-render at 100%
-  // scheduled another pair of timers; it survived only because the state
-  // writes happened to be idempotent. The gate hangs a longer sequence off
-  // this, and it is what gates the whole site appearing.
-  useEffect(() => {
-    if (!cleared) return;
-    let open: ReturnType<typeof setTimeout>;
-    const clear = setTimeout(() => {
-      setLoaded(true);
-      open = setTimeout(() => setOpening(true), HOLD_DELAY);
-    }, CLEAR_DELAY);
-    return () => {
-      clearTimeout(clear);
-      clearTimeout(open);
-    };
-  }, [cleared]);
-
-  useEffect(() => {
-    if (!opening) return;
-    let done: ReturnType<typeof setTimeout>;
-    // initialFX fires WITH the doors, not after them. It adds .main-active,
-    // which drops the page to opacity 0 and fades it back over a second — run
-    // after the reveal that would blank the site exactly as it came into view.
-    // Overlapped, the page brightens as the gap widens.
+  const reveal = useCallback(() => {
+    if (left.current) return;
+    left.current = true;
+    setLeaving(true);
+    // initialFX starts the landing animations; run it as the panel fades so
+    // the page brightens into view rather than appearing after a blank beat.
     import("./utils/initialFX").then((module) => {
       module.initialFX?.();
-      done = setTimeout(() => setIsLoading(false), OPEN_DURATION);
+      setTimeout(() => setIsLoading(false), FADE_MS);
     });
-    return () => clearTimeout(done);
-  }, [opening, setIsLoading]);
+  }, [setIsLoading]);
 
-  function handleMouseMove(e: React.MouseEvent<HTMLElement>) {
-    const { currentTarget: target } = e;
-    const rect = target.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    target.style.setProperty("--mouse-x", `${x}px`);
-    target.style.setProperty("--mouse-y", `${y}px`);
-  }
+  // Latched: the percentage can go backwards under StrictMode's double-mounted
+  // Scene (two progress counters), so the first 100 commits the sequence.
+  useEffect(() => {
+    if (percent >= 100) setReady(true);
+  }, [percent]);
+
+  useEffect(() => {
+    if (!ready) return;
+    const hold = setTimeout(reveal, READY_HOLD);
+    return () => clearTimeout(hold);
+  }, [ready, reveal]);
+
+  useEffect(() => {
+    const cap = setTimeout(reveal, MAX_WAIT_MS);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape" || event.key === "Enter") reveal();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      clearTimeout(cap);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [reveal]);
+
+  const shown = ready ? 100 : Math.min(percent, 99);
+  const filled = Math.round((shown / 100) * 20);
 
   return (
-    <>
-      <div className={`loading-header ${opening ? "header-out" : ""}`}>
-        <a href="/#" className="loader-title" data-cursor="disable">
-          <span>{config.developer.fullName}</span>
-        </a>
-      </div>
-      <div className="loading-screen">
-        <div
-          className={`hangar ${opening ? "hangar-open" : ""}`}
-          // Progress reaches the stylesheet as a number, so the seam can light
-          // up with it without any of this needing extra React state.
-          style={{ "--p": percent } as React.CSSProperties}
-        >
-          <div className="hangar-door is-left" aria-hidden="true"></div>
-          <div className="hangar-door is-right" aria-hidden="true"></div>
-          <div className="hangar-glow" aria-hidden="true"></div>
-          <div className="hangar-seam" aria-hidden="true"></div>
-
-          <div className="hangar-frame">
-            <div className="hangar-crawl">
-              <Marquee>
-                {[...Array(2)].map((_, i) =>
-                  config.developer.roles.map((role) => (
-                    <span key={`${i}-${role}`}>&nbsp; {role} &nbsp;</span>
-                  ))
+    <div
+      className={`warmup ${leaving ? "warmup-out" : ""}`}
+      role="status"
+      aria-live="polite"
+      aria-label={`Loading, ${shown} percent`}
+    >
+      <div className="warmup-panel">
+        <p className="warmup-title">
+          <span>{config.developer.fullName.toLowerCase().replace(" ", "_")}</span>
+          <span className="warmup-dim"> · inference server</span>
+        </p>
+        <pre className="warmup-log">
+          {STEPS.filter((step) => shown >= step.from).map((step) => {
+            const done = shown >= step.to;
+            const dots = ".".repeat(Math.max(3, DOTS - step.label.length));
+            return (
+              <span key={step.label} className="warmup-line">
+                {step.label} <span className="warmup-dim">{dots}</span>{" "}
+                {done ? (
+                  <span className="warmup-ok">{step.result ?? "ok"}</span>
+                ) : (
+                  <span className="warmup-run">running</span>
                 )}
-              </Marquee>
-            </div>
-            <div
-              className={`loading-wrap ${opening && "loading-clicked"}`}
-              onMouseMove={(e) => handleMouseMove(e)}
-            >
-              <div className="loading-hover"></div>
-              <div className={`loading-button ${loaded && "loading-complete"}`}>
-                <div className="loading-container">
-                  <div className="loading-content">
-                    <div className="loading-content-in">
-                      Loading <span>{percent}%</span>
-                    </div>
-                  </div>
-                  <div className="loading-box"></div>
-                </div>
-                <div className="loading-content2">
-                  <span>Welcome</span>
-                </div>
-              </div>
-            </div>
-          </div>
+                {"\n"}
+              </span>
+            );
+          })}
+          {ready && <span className="warmup-ready">● ready{"\n"}</span>}
+        </pre>
+        <div className="warmup-foot">
+          <span className="warmup-bar" aria-hidden="true">
+            [{"#".repeat(filled)}
+            <span className="warmup-dim">{".".repeat(20 - filled)}</span>]
+          </span>
+          <span className="warmup-pct">{shown}%</span>
+          <button type="button" className="warmup-skip" onClick={reveal}>
+            skip ›
+          </button>
         </div>
       </div>
-    </>
+    </div>
   );
 };
 

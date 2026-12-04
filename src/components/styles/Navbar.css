@@ -137,3 +137,19 @@
     border-bottom: 1px solid rgba(33, 43, 64, 0.6);
   }
 }
+
+/* The RAW switch is a fourth item in the phone bar; tighten the links so it
+   fits beside the name on narrow phones. */
+@media only screen and (max-width: 420px) {
+  .header ul a {
+    padding: 0 7px;
+  }
+
+  .header ul li {
+    letter-spacing: 0.8px;
+  }
+
+  .header ul li.nav-raw {
+    margin-left: 4px;
+  }
+}

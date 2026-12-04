@@ -13,6 +13,7 @@ import {
 import setAnimations from "./utils/animationUtils";
 import { setCharTimeline, setAllTimeline } from "../utils/GsapScroll";
 import { setProgress } from "../Loading";
+import { robotBox } from "../../inference/store";
 
 const Scene = () => {
   const canvasDiv = useRef<HTMLDivElement | null>(null);
@@ -49,6 +50,7 @@ const Scene = () => {
       camera.updateProjectionMatrix();
 
       let headBone: THREE.Object3D | null = null;
+      const bones: THREE.Object3D[] = [];
       let mixer: THREE.AnimationMixer;
       let poseTick: (() => void) | null = null;
       let removeHoverListener: (() => void) | undefined;
@@ -85,6 +87,7 @@ const Scene = () => {
             if (!headBone && (obj as THREE.Bone).isBone && obj.name === "Head") {
               headBone = obj;
             }
+            if ((obj as THREE.Bone).isBone) bones.push(obj);
           });
           setCharTimeline(loadedCharacter, camera);
           setAllTimeline();
@@ -92,7 +95,7 @@ const Scene = () => {
             setTimeout(() => {
               light.turnOnLights();
               animations.startIntro();
-            }, 2500);
+            }, 700);
           });
           const onResize = () =>
             handleResize(renderer, camera, canvasDiv, loadedCharacter);
@@ -142,6 +145,46 @@ const Scene = () => {
         landingDiv.addEventListener("touchstart", onTouchStart);
         landingDiv.addEventListener("touchend", onTouchEnd);
       }
+      // Screen-space box around the robot, from its skeleton: bones move with
+      // every animation, so the box follows the pose rather than a static
+      // bind-pose bound. Read by inference/RobotDetection.tsx.
+      const bonePos = new THREE.Vector3();
+      const measureRobot = () => {
+        if (!bones.length) return;
+        const rect = renderer.domElement.getBoundingClientRect();
+        if (!rect.width || !rect.height) {
+          robotBox.visible = false;
+          return;
+        }
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        for (const bone of bones) {
+          bone.getWorldPosition(bonePos).project(camera);
+          const x = rect.left + ((bonePos.x + 1) / 2) * rect.width;
+          const y = rect.top + ((1 - bonePos.y) / 2) * rect.height;
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+        const w = maxX - minX;
+        const h = maxY - minY;
+        // Bones stop at the joints: pad for the oversized head shell above
+        // the head bone (about half the skeleton's height again) and the
+        // hands and feet past their last joints.
+        const box = {
+          x: minX - w * 0.1,
+          y: minY - h * 0.55,
+          w: w * 1.2,
+          h: h * 1.61,
+        };
+        Object.assign(robotBox, box);
+        robotBox.visible =
+          box.x + box.w > 0 &&
+          box.y + box.h > 0 &&
+          box.x < window.innerWidth &&
+          box.y < window.innerHeight;
+      };
+
       const animate = () => {
         requestAnimationFrame(animate);
         if (headBone) {
@@ -161,10 +204,12 @@ const Scene = () => {
         // After the mixer, never before: it restores bone state on update.
         poseTick?.();
         renderer.render(scene, camera);
+        measureRobot();
       };
       animate();
       return () => {
         cancelled = true;
+        robotBox.visible = false;
         // Stop this instance's progress counter. StrictMode runs this effect
         // twice, and without it the discarded run's interval keeps ticking for
         // the life of the page, overwriting the live loader's percentage.

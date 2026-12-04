@@ -18,7 +18,7 @@ const setLighting = (scene: THREE.Scene, renderer: THREE.WebGLRenderer) => {
 
   // Was driven by the old monitor mesh, flickering with the screen. With the
   // screen gone it is a plain blue fill light, ramped up by turnOnLights.
-  const pointLight = new THREE.PointLight(0x60a5fa, 0, 100, 3);
+  const pointLight = new THREE.PointLight(0x4ade80, 0, 100, 3);
   pointLight.position.set(3, 8, 6);
   pointLight.castShadow = true;
   scene.add(pointLight);

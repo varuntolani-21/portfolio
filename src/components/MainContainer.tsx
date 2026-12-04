@@ -12,6 +12,7 @@ import WhatIDo from "./WhatIDo";
 import Work from "./Work";
 import TechStackNew from "./TechStackNew";
 import DesktopWalkthrough from "./DesktopWalkthrough";
+import InferenceHud from "../inference/InferenceHud";
 import setSplitText from "./utils/splitText";
 import "./styles/Starfield.css";
 
@@ -76,6 +77,7 @@ const MainContainer = ({ children }: PropsWithChildren) => {
       <Cursor />
       <Navbar />
       <SocialIcons />
+      <InferenceHud desktop={isDesktopView && !isMobile} />
       {isDesktopView && !isMobile && shouldRenderCharacter && children}
       <div className="container-main">
         <Landing />

@@ -5,6 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect } from "react";
 import { config } from "../config";
 import { Link } from "react-router-dom";
+import StageTag from "../inference/StageTag";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -82,12 +83,23 @@ const Work = () => {
   return (
     <div className="work-section" id="work">
       <div className="work-container section-container">
+        <StageTag id="04" />
         <h2>
           Systems I <span>build</span>
         </h2>
         <div className="work-flex">
           {config.projects.slice(0, 5).map((project, index) => (
             <div className="work-box" key={project.id}>
+              {/* Hover: the card is "detected". Decorative only. */}
+              <span className="work-det" aria-hidden="true">
+                <i className="det-corner tl" />
+                <i className="det-corner tr" />
+                <i className="det-corner bl" />
+                <i className="det-corner br" />
+                <span className="det-label">
+                  project · {(0.99 - index * 0.01).toFixed(2)}
+                </span>
+              </span>
               <div className="work-info">
                 <div className="work-title">
                   <h3>0{index + 1}</h3>

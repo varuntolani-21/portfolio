@@ -6,6 +6,8 @@
  * (Redoyanul Haque / Anuj Jain). Content customized for Varun Tolani.
  */
 
+import { CASE_STUDIES, caseStudyPath } from "./caseStudies.js";
+
 export interface Stat {
   value: string;
   label: string;
@@ -120,6 +122,12 @@ export const config = {
         description:
           "Selected systems by Varun Tolani: VLM fine-tune & serve, PTZ person-follow, forensic VLM search, CIP Career OS, Optivity, railway CV, and PEFT for vision FMs.",
       },
+      ...Object.fromEntries(
+        CASE_STUDIES.map((study) => [
+          caseStudyPath(study.slug),
+          { title: study.seoTitle, description: study.seoDescription },
+        ]),
+      ),
     } as Record<string, { title: string; description: string }>,
   },
 
@@ -176,7 +184,7 @@ export const config = {
         "End-to-end vision-language pipeline: teacher labelling, QLoRA fine-tuning, distillation, compact structured outputs, and vLLM OpenAI-compatible serving with guided JSON decoding.",
       result: "8.5s → <0.8s end-to-end VLM latency",
       status: "live",
-      link: "",
+      link: "/work/vlm-inference-10x",
     },
     {
       id: 2,
@@ -188,7 +196,7 @@ export const config = {
         "Multi-session person-follow with video decoupled from the control plane. Models on Triton; MediaMTX for video; ONVIF camera control driven by Kafka at ~15 Hz.",
       result: "Stable ~15 Hz command/overlay loop in production",
       status: "live",
-      link: "",
+      link: "/work/ptz-person-follow",
     },
     {
       id: 3,
@@ -200,7 +208,7 @@ export const config = {
         "VLM attribute extraction + CLIP embeddings in Qdrant for NL/visual forensic search. Locked Cosmos-Reason2 CCTV baselines; prompt-only FA hardening collapsed recall, motivating on-prem distillation.",
       result: "RWF-2000 acc 0.871 · 0 FA/hour on UCF-Crime baseline",
       status: "live",
-      link: "",
+      link: "/work/forensic-search-event-eval",
     },
     {
       id: 4,

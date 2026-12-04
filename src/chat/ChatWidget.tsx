@@ -20,6 +20,7 @@ import HoverLinks from "../components/HoverLinks";
 import { useChat } from "./ChatContext";
 import { renderMarkdown, stripMarkdown } from "./renderMarkdown";
 import "./ChatWidget.css";
+import { trackEvent } from "../inference/analytics";
 
 /**
  * Chips show a short label but send — and announce — the full question.
@@ -252,7 +253,10 @@ const ChatWidget = () => {
             ref={launcherRef}
             type="button"
             className="portfolio-chat__launcher"
-            onClick={openChat}
+            onClick={() => {
+              trackEvent("lets_talk", { from: "launcher" });
+              openChat();
+            }}
             aria-haspopup="dialog"
             aria-label="Ask Varun's AI assistant"
           >

@@ -4,6 +4,8 @@ import { config } from "../config";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect } from "react";
+import StageTag from "../inference/StageTag";
+import { trackEvent } from "../inference/analytics";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -59,6 +61,7 @@ const Contact = () => {
   return (
     <div className="contact-section section-container" id="contact">
       <div className="contact-container">
+        <StageTag id="06" />
         <h3>{config.developer.fullName}</h3>
         <div className="contact-flex">
           <div className="contact-box">
@@ -116,6 +119,7 @@ const Contact = () => {
               target="_blank"
               rel="noopener noreferrer"
               data-cursor="disable"
+              onClick={() => trackEvent("resume_download", { from: "contact" })}
               className="contact-social"
             >
               Resume <MdArrowOutward />

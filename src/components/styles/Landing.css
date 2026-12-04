@@ -101,7 +101,7 @@
   width: 400px;
   height: 400px;
   z-index: 1;
-  background-color: #7dd3fc;
+  background-color: #86efac;
   transform: translate(-50%, 36%) scaleX(1.4);
   box-shadow: inset 66px 35px 85px 0px rgba(29, 78, 216, 0.65);
   filter: blur(50px);
@@ -740,5 +740,23 @@ h2.landing-info-h2 {
 @media (prefers-reduced-motion: reduce) {
   .landing-mobile-scroll {
     animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   "LIVE" availability badge, above "Hello! I'm". Base styles live in
+   inference/Inference.css; this only places it.
+   --------------------------------------------------------------------------- */
+.landing-live {
+  margin: 0 0 18px;
+  font-size: 11px;
+}
+
+@media only screen and (max-width: 768px) {
+  .landing-live {
+    margin-bottom: 20px;
+    white-space: normal;
+    flex-wrap: wrap;
+    row-gap: 4px;
   }
 }

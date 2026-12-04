@@ -46,12 +46,12 @@
     ),
     radial-gradient(
       ellipse 80% 65% at 92% 72%,
-      rgba(59, 130, 246, 0.04) 0%,
+      rgba(34, 197, 94, 0.04) 0%,
       transparent 74%
     ),
     radial-gradient(
       ellipse 100% 60% at 50% 104%,
-      rgba(37, 99, 235, 0.03) 0%,
+      rgba(22, 163, 74, 0.03) 0%,
       transparent 78%
     );
   pointer-events: none;

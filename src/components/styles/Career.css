@@ -113,8 +113,8 @@
   width: 10px;
   height: 10px;
   border-radius: 50px;
-  box-shadow: 0px 0px 5px 2px #93c5fd, 0px 0px 15px 8px #60a5fa,
-    0px 0px 110px 20px #bfdbfe;
+  box-shadow: 0px 0px 5px 2px #86efac, 0px 0px 15px 8px #4ade80,
+    0px 0px 110px 20px #bbf7d0;
   animation: timeline 0.8s linear infinite forwards;
 }
 
@@ -125,7 +125,7 @@
   50%,
   70%,
   90% {
-    box-shadow: 0px 0px 5px 2px #93c5fd;
+    box-shadow: 0px 0px 5px 2px #86efac;
   }
 
   10%,
@@ -134,19 +134,19 @@
   100%,
   64%,
   80% {
-    box-shadow: 0px 0px 5px 2px #93c5fd, 0px 0px 15px 5px #60a5fa,
-      0px 0px 110px 20px #bfdbfe;
+    box-shadow: 0px 0px 5px 2px #86efac, 0px 0px 15px 5px #4ade80,
+      0px 0px 110px 20px #bbf7d0;
   }
 }
 
 @keyframes timeline2 {
   0% {
-    box-shadow: 0px 0px 5px 2px #93c5fd;
+    box-shadow: 0px 0px 5px 2px #86efac;
   }
 
   100% {
-    box-shadow: 0px 0px 5px 2px #93c5fd, 0px 0px 15px 5px #60a5fa,
-      0px 0px 110px 20px #bfdbfe;
+    box-shadow: 0px 0px 5px 2px #86efac, 0px 0px 15px 5px #4ade80,
+      0px 0px 110px 20px #bbf7d0;
   }
 }
 

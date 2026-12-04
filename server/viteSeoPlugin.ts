@@ -1,5 +1,5 @@
-import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import type { Plugin } from "vite";
 import {
   buildHead,
@@ -8,6 +8,7 @@ import {
   buildNoscript,
   buildRobots,
   buildSitemap,
+  CASE_STUDY_ROUTES,
   type SeoRoute,
 } from "./seo";
 
@@ -23,7 +24,7 @@ const bodyBlock = (route: SeoRoute) =>
 
 /**
  * Writes the home page's SEO tags into index.html, then after the build emits
- * a /myworks copy with its own head, plus sitemap, robots and llms.txt files.
+ * /myworks and /work/<slug> copies with their own heads, plus sitemap, robots and llms.txt files.
  */
 export function viteSeoPlugin(): Plugin {
   let outDir = "dist";
@@ -50,6 +51,18 @@ export function viteSeoPlugin(): Plugin {
 
       // Served at /myworks by Vercel's cleanUrls and by vite preview.
       writeFileSync(join(outDir, "myworks.html"), myworksHtml);
+
+      // /work/<slug> → work/<slug>.html, each with its own head and summary.
+      for (const route of CASE_STUDY_ROUTES) {
+        const file = join(outDir, `${route.slice(1)}.html`);
+        mkdirSync(dirname(file), { recursive: true });
+        writeFileSync(
+          file,
+          indexHtml
+            .replace(HEAD_BLOCK, headBlock(route))
+            .replace(BODY_BLOCK, bodyBlock(route)),
+        );
+      }
 
       const today = new Date().toISOString().slice(0, 10);
       writeFileSync(join(outDir, "sitemap.xml"), buildSitemap(today));

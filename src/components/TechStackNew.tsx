@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import "./styles/TechStackNew.css";
+import StageTag from "../inference/StageTag";
 
 type Category = "code" | "automation" | "ai" | "infra";
 
@@ -287,6 +288,7 @@ const TechStackNew = () => {
 
       {/* Content */}
       <div className="techstack-content">
+        <StageTag id="05" centered />
         <h2>Tech Stack</h2>
 
         <div className="ts-filters" role="group" aria-label="Filter tech stack">

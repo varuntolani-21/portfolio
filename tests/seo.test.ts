@@ -10,6 +10,7 @@ import {
   SEO_ROUTES,
 } from "../server/seo";
 import { config } from "../shared/publicProfile";
+import { CASE_STUDIES } from "../shared/caseStudies";
 
 const SITE = config.site.url;
 
@@ -64,14 +65,30 @@ describe("SEO output", () => {
     expect(findType("/", "ProfilePage")).toBeDefined();
   });
 
-  it("builds a sitemap with both routes and robots pointing to it", () => {
+  it("builds a sitemap with every route and robots pointing to it", () => {
     const sitemap = buildSitemap("2026-09-24");
-    expect(sitemap.match(/<loc>/g)).toHaveLength(2);
+    expect(sitemap.match(/<loc>/g)).toHaveLength(2 + CASE_STUDIES.length);
     expect(sitemap).toContain(`<loc>${SITE}/myworks</loc>`);
+    for (const study of CASE_STUDIES) {
+      expect(sitemap).toContain(`<loc>${SITE}/work/${study.slug}</loc>`);
+    }
     expect(buildRobots()).toContain(
       `Sitemap: ${SITE}/sitemap.xml`,
     );
     expect(buildRobots()).toContain("Disallow: /api/");
+  });
+
+  it("gives each case study its own head, article JSON-LD and absolute project link", () => {
+    for (const study of CASE_STUDIES) {
+      const route = `/work/${study.slug}`;
+      expect(buildHead(route)).toContain(`<link rel="canonical" href="${SITE}${route}" />`);
+      expect(buildHead(route)).toContain('<meta property="og:type" content="article" />');
+      expect(findType(route, "TechArticle")).toMatchObject({ headline: study.title });
+      expect(buildNoscript(route)).toContain(study.title.replace(/&/g, "&amp;"));
+      const project = config.projects.find((p) => p.id === study.projectId)!;
+      expect(project.link).toBe(route);
+      expect(buildLlmsTxt()).toContain(`${SITE}${route}`);
+    }
   });
 
   it("writes llms.txt in the llmstxt.org shape", () => {

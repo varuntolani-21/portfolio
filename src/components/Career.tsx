@@ -1,5 +1,6 @@
 import "./styles/Career.css";
 import { config } from "../config";
+import StageTag from "../inference/StageTag";
 
 // Always the start year. Two roles run concurrently and are both "Present", so
 // "NOW" on each would tell the reader nothing; the current dot carries that.
@@ -9,6 +10,7 @@ const Career = () => {
   return (
     <div className="career-section section-container">
       <div className="career-container">
+        <StageTag id="03" centered />
         <h2>
           My career <span>&</span>
           <br /> experience

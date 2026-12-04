@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import "./styles/WhatIDo.css";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { config } from "../config";
+import StageTag from "../inference/StageTag";
 
 const WhatIDo = () => {
   // Touch devices get tap-to-open and scroll-to-open instead of hover.
@@ -103,6 +104,7 @@ const WhatIDo = () => {
   return (
     <div className="whatIDO">
       <div className="what-box">
+        <StageTag id="02" />
         <h2 className="title">
           W<span className="hat-h2">HAT</span>
           <div>

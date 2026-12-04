@@ -6,6 +6,7 @@ import Lenis from "lenis";
 import "./styles/Navbar.css";
 import { config } from "../config";
 import { Link } from "react-router-dom";
+import RawMode from "../inference/RawMode";
 
 gsap.registerPlugin(ScrollTrigger);
 export let lenis: Lenis | null = null;
@@ -105,6 +106,9 @@ const Navbar = () => {
             <a data-href="#contact" href="#contact">
               <HoverLinks text="CONTACT" />
             </a>
+          </li>
+          <li className="nav-raw">
+            <RawMode />
           </li>
         </ul>
       </div>

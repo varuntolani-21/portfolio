@@ -5,6 +5,7 @@ import { TbArrowRight, TbChevronDown } from "react-icons/tb";
 import "./styles/Landing.css";
 import { config } from "../config";
 import { useChat } from "../chat/ChatContext";
+import { trackEvent } from "../inference/analytics";
 
 const Landing = ({ children }: PropsWithChildren) => {
   const { openChat } = useChat();
@@ -16,12 +17,15 @@ const Landing = ({ children }: PropsWithChildren) => {
     <>
       <div className="landing-section" id="landingDiv">
         <div className="landing-container">
-          {/* Mobile only: sits above the name */}
-          <p className="landing-mobile-eyebrow">
-            <span className="landing-mobile-dot" aria-hidden="true" />
-            {config.social.location}
-          </p>
           <div className="landing-intro">
+            <p className="live-badge landing-live">
+              <span className="live-badge-dot" aria-hidden="true" />
+              <span className="live-badge-tag">LIVE</span>
+              <span className="live-badge-sep" aria-hidden="true">·</span>
+              open to AI roles
+              <span className="live-badge-sep" aria-hidden="true">·</span>
+              India / Remote
+            </p>
             <h2>Hello! I'm</h2>
             <h1>
               {firstName.toUpperCase()}
@@ -46,7 +50,10 @@ const Landing = ({ children }: PropsWithChildren) => {
               <button
                 type="button"
                 className="landing-mobile-btn landing-mobile-btn--primary"
-                onClick={openChat}
+                onClick={() => {
+                  trackEvent("lets_talk", { from: "hero" });
+                  openChat();
+                }}
               >
                 Let's talk
                 <TbArrowRight aria-hidden="true" />
@@ -56,6 +63,7 @@ const Landing = ({ children }: PropsWithChildren) => {
                 href={config.contact.resume}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackEvent("resume_download", { from: "hero" })}
               >
                 Resume
               </a>

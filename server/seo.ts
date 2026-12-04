@@ -1,4 +1,9 @@
 import { config } from "../shared/publicProfile.js";
+import {
+  CASE_STUDIES,
+  caseStudyBySlug,
+  caseStudyPath,
+} from "../shared/caseStudies.js";
 
 /**
  * Build-time SEO output: per-route <head> tags, JSON-LD, a crawlable
@@ -6,8 +11,14 @@ import { config } from "../shared/publicProfile.js";
  * derived from the public profile, so no fact is written twice.
  */
 
-export const SEO_ROUTES = ["/", "/myworks"] as const;
-export type SeoRoute = (typeof SEO_ROUTES)[number];
+export const CASE_STUDY_ROUTES = CASE_STUDIES.map((study) =>
+  caseStudyPath(study.slug),
+);
+export const SEO_ROUTES: readonly string[] = ["/", "/myworks", ...CASE_STUDY_ROUTES];
+export type SeoRoute = string;
+
+const caseStudyForRoute = (route: SeoRoute) =>
+  route.startsWith("/work/") ? caseStudyBySlug(route.slice("/work/".length)) : undefined;
 
 const { site, developer, contact, location, seo, identity } = config;
 const PERSON_ID = `${site.url}/#person`;
@@ -19,6 +30,9 @@ const placeName = () =>
 
 export const absoluteUrl = (path: string) =>
   path === "/" ? `${site.url}/` : `${site.url}${path}`;
+
+/** Project links are site-relative for case studies, absolute otherwise. */
+const projectUrl = (link: string) => (link.startsWith("/") ? absoluteUrl(link) : link);
 
 const sameAs = [contact.github, contact.linkedin];
 
@@ -33,7 +47,9 @@ function escapeHtml(value: string) {
 const escapeXml = escapeHtml;
 
 function routeMeta(route: SeoRoute) {
-  return seo.routes[route];
+  const meta = seo.routes[route];
+  if (!meta) throw new Error(`No SEO metadata for route ${route}`);
+  return meta;
 }
 
 function person() {
@@ -117,8 +133,22 @@ export function buildJsonLd(route: SeoRoute) {
     publisher: { "@id": PERSON_ID },
   };
 
-  const page =
-    route === "/"
+  const study = caseStudyForRoute(route);
+  const page = study
+    ? {
+        "@type": "TechArticle",
+        "@id": `${url}#webpage`,
+        url,
+        headline: study.title,
+        name: title,
+        description,
+        isPartOf: { "@id": WEBSITE_ID },
+        author: { "@id": PERSON_ID },
+        about: study.tags.join(", "),
+        keywords: study.tags.join(", "),
+        inLanguage: "en-IN",
+      }
+    : route === "/"
       ? {
           "@type": "ProfilePage",
           "@id": `${url}#webpage`,
@@ -149,7 +179,7 @@ export function buildJsonLd(route: SeoRoute) {
                 description: project.description,
                 keywords: project.technologies.split(" · ").join(", "),
                 creator: { "@id": PERSON_ID },
-                ...(project.link ? { url: project.link } : {}),
+                ...(project.link ? { url: projectUrl(project.link) } : {}),
               },
             })),
           },
@@ -179,7 +209,7 @@ export function buildHead(route: SeoRoute) {
     `<link rel="canonical" href="${url}" />`,
     `<meta name="geo.region" content="${location.regionCode}" />`,
     `<meta name="geo.placename" content="${location.city}" />`,
-    `<meta property="og:type" content="profile" />`,
+    `<meta property="og:type" content="${caseStudyForRoute(route) ? "article" : "profile"}" />`,
     `<meta property="og:site_name" content="${developer.fullName}" />`,
     `<meta property="og:locale" content="${site.locale}" />`,
     `<meta property="og:url" content="${url}" />`,
@@ -219,12 +249,14 @@ export function buildNoscript(route: SeoRoute) {
       return `<li>${name} (${escapeHtml(project.scale)}): ${escapeHtml(project.description)}</li>`;
     })
     .join("");
-  const about =
-    route === "/"
+  const study = caseStudyForRoute(route);
+  const about = study
+    ? `<h2>${escapeHtml(study.title)}</h2><p>${escapeHtml(study.tagline)}</p>${study.overview.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}<h3>Evaluation</h3><ul>${study.evaluation.rows.map((row) => `<li>${row.map(escapeHtml).join(" · ")}</li>`).join("")}</ul>`
+    : route === "/"
       ? config.about.description.map((p) => `<p>${escapeHtml(p)}</p>`).join("")
       : "";
 
-  return `<noscript><main><h1>${developer.fullName}, ${developer.title}</h1><p>${escapeHtml(developer.description)} Based in <a href="${location.mapsUrl}">${config.social.location}</a>.</p>${about}<h2>Roles</h2><p>${[developer.title, ...developer.alternateTitles].join(" · ")}</p><h2>Production systems</h2><ul>${projects}</ul><h2>Contact</h2><p><a href="mailto:${contact.email}">${contact.email}</a> · <a href="${contact.github}">GitHub</a> · <a href="${contact.linkedin}">LinkedIn</a> · <a href="${contact.resume}">Resume</a></p><p><a href="/">Home</a> · <a href="/myworks">Work</a></p></main></noscript>`;
+  return `<noscript><main><h1>${developer.fullName}, ${developer.title}</h1><p>${escapeHtml(developer.description)} Based in <a href="${location.mapsUrl}">${config.social.location}</a>.</p>${about}<h2>Roles</h2><p>${[developer.title, ...developer.alternateTitles].join(" · ")}</p><h2>Production systems</h2><ul>${projects}</ul><h2>Contact</h2><p><a href="mailto:${contact.email}">${contact.email}</a> · <a href="${contact.github}">GitHub</a> · <a href="${contact.linkedin}">LinkedIn</a> · <a href="${contact.resume}">Resume</a></p><p><a href="/">Home</a> · <a href="/myworks">Work</a>${CASE_STUDIES.map((c) => ` · <a href="${caseStudyPath(c.slug)}">${escapeHtml(c.title)}</a>`).join("")}</p></main></noscript>`;
 }
 
 export function buildSitemap(lastmod: string) {
@@ -234,7 +266,7 @@ export function buildSitemap(lastmod: string) {
     <loc>${escapeXml(absoluteUrl(route))}</loc>
     <lastmod>${lastmod}</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>${route === "/" ? "1.0" : "0.8"}</priority>
+    <priority>${route === "/" ? "1.0" : route === "/myworks" ? "0.8" : "0.7"}</priority>
     <image:image><image:loc>${image}</image:loc></image:image>
   </url>`,
   ).join("\n");
@@ -267,7 +299,7 @@ Sitemap: ${site.url}/sitemap.xml
 }
 
 function projectLine(project: (typeof config.projects)[number]) {
-  const href = project.link || absoluteUrl("/myworks");
+  const href = project.link ? projectUrl(project.link) : absoluteUrl("/myworks");
   const result = project.result ? ` Result: ${project.result}.` : "";
   return `- [${project.title}](${href}): ${project.scale}. ${project.technologies}. ${project.description}${result}`;
 }
@@ -292,6 +324,7 @@ ${config.projects.map(projectLine).join("\n")}
 
 - [Home](${absoluteUrl("/")}): about, work, career, stack and contact
 - [Work](${absoluteUrl("/myworks")}): every production system, with its architecture
+${CASE_STUDIES.map((c) => `- [Case study: ${c.title}](${absoluteUrl(caseStudyPath(c.slug))}): ${c.tagline}`).join("\n")}
 - [Resume (PDF)](${absoluteUrl(contact.resume)})
 - [Full profile for LLMs](${absoluteUrl("/llms-full.txt")})
 

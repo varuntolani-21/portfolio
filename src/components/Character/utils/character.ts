@@ -19,7 +19,7 @@ const MODEL_URL = "/models/RobotExpressive.glb";
 const MODEL_SCALE = 1;
 
 /**
- * Midnight Titanium + Electric Blue.
+ * Midnight Titanium + detection green.
  *
  * The asset ships as the stock orange robot and carries exactly three
  * materials and no textures at all — every surface is a flat
@@ -45,7 +45,7 @@ const SKIN = {
   /** Small highlights: hand plates and feet. Polished enough to catch the HDR. */
   highlight: { color: "#CBD5E1", metalness: 0.6, roughness: 0.28 },
   /** Accent lights: the eyes. */
-  accent: { color: "#3B82F6", metalness: 0.2, roughness: 0.35 },
+  accent: { color: "#22c55e", metalness: 0.2, roughness: 0.35 },
 } as const;
 
 /**

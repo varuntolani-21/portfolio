@@ -9,6 +9,7 @@ import ChatWidget from "./chat/ChatWidget";
 const CharacterModel = lazy(() => import("./components/Character"));
 const MainContainer = lazy(() => import("./components/MainContainer"));
 const MyWorks = lazy(() => import("./pages/MyWorks"));
+const CaseStudy = lazy(() => import("./pages/CaseStudy"));
 import { LoadingProvider } from "./context/LoadingProvider";
 import { useRouteMeta } from "./utils/useRouteMeta";
 
@@ -42,6 +43,14 @@ const App = () => {
             element={
               <Suspense fallback={<div>Loading...</div>}>
                 <MyWorks />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/work/:slug"
+            element={
+              <Suspense fallback={null}>
+                <CaseStudy />
               </Suspense>
             }
           />
