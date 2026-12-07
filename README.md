@@ -5,7 +5,7 @@ Based on the MIT-licensed [portfolio-3d](https://github.com/anujjainbatu/portfol
 ## Run locally
 
 ```bash
-cd /home/vtolani/Documents/portfolio
+cd /home/vtolani/Documents/career/portfolio
 npm install
 npm run dev
 ```
